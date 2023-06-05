@@ -44,3 +44,19 @@ pre {
   white-space: break-spaces;
   word-break: break-all;
 }
+
+@media screen and (prefers-color-scheme: dark) {
+  body {
+    background-color: #1f1f1f;
+    color: #fafafa;
+  }
+  
+  a {
+    color: #ffffff;
+  }
+
+  p > code {
+    background-color: #333333;
+    color: #ffffff;
+  }
+}
