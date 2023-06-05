@@ -10,19 +10,6 @@ const fastify = require("fastify")({
   logger: false,
 });
 
-// create a proxy to direct requests to /images to cdn.glitch.global
-fastify.register(require("@fastify/http-proxy"), {
-  upstream: "https://cdn.glitch.global/b1719fef-02fe-465c-bde6-5da8fa0bbd91/",
-  prefix: "/fonts",
-  disableCache: true,
-  
-  // add a 1000 millisecond delay
-  preHandler: async function (_req, _res, next) {
-    await delay(600);
-    next();
-  }
-});
-
 fastify.register(require("@fastify/static"), {
   root: path.join(__dirname, "public"),
 });
@@ -35,43 +22,35 @@ fastify.register(require("@fastify/view"), {
 /** end: configure fastly **/
 
 fastify.get("/", function (request, reply) {
-  let params = {};
-  
-  reply.view("/src/pages/index.hbs", params);
+  const headers = JSON.stringify(request.headers);
+
+  reply.view("/src/pages/index.hbs", { headers });
 
   return reply;
 });
 
-fastify.get("/2", function (request, reply) {
-  let params = {};
-  
-  reply.view("/src/pages/index-2.hbs", params);
+fastify.get("/301", function (request, reply) {
+  // delay the response by 1000ms
+  delay(1000);
 
-  return reply;
+  reply
+    .code(301)
+    .header("location", "/")
+    .header("server-timing", "C; dur=100")
+    .header("Timing-Allow-Origin", "*")
+    .send();
 });
 
-fastify.get("/3", function (request, reply) {
-  let params = {};
-  
-  reply.view("/src/pages/index-3.hbs", params);
+fastify.get("/303", function (request, reply) {
+  // delay the response by 1000ms
+  delay(1000);
 
-  return reply;
-});
-
-fastify.get("/4", function (request, reply) {
-  let params = {};
-  
-  reply.view("/src/pages/index-4.hbs", params);
-
-  return reply;
-});
-
-fastify.get("/5", function (request, reply) {
-  let params = {};
-  
-  reply.view("/src/pages/index-5.hbs", params);
-
-  return reply;
+  reply
+    .code(302)
+    .header("location", "/")
+    .header("server-timing", "D; dur=100")
+    .header("Timing-Allow-Origin", "*")
+    .send();
 });
 
 // start the fastify server
