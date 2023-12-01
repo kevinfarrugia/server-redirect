@@ -22,7 +22,7 @@ fastify.register(require("@fastify/view"), {
 /** end: configure fastly **/
 
 fastify.get("/", function (request, reply) {
-  const headers = JSON.stringify(request.headers);
+  const headers = JSON.stringify(request.headers, null, 2);
 
   reply.view("/src/pages/index.hbs", { headers });
 
@@ -30,8 +30,8 @@ fastify.get("/", function (request, reply) {
 });
 
 fastify.get("/301", function (request, reply) {
-  // delay the response by 1000ms
-  delay(1000);
+  // delay the response by 200ms
+  delay(200);
 
   reply
     .code(301)
@@ -41,9 +41,9 @@ fastify.get("/301", function (request, reply) {
     .send();
 });
 
-fastify.get("/303", function (request, reply) {
-  // delay the response by 1000ms
-  delay(1000);
+fastify.get("/302", function (request, reply) {
+  // delay the response by 200ms
+  delay(200);
 
   reply
     .code(302)
